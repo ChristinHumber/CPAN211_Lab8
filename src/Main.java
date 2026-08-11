@@ -4,13 +4,16 @@ public class Main {
 
     public static void main(String[] args) {
 
-        String expression = "1 2 + 3 *";
+        if (args.length == 0) {
+            System.out.println("Please provide a postfix expression.");
+            return;
+        }
+
+        String expression = args[0];
 
         double result = evaluatePostfix(expression);
 
-        System.out.println("Expression: " + expression);
-        System.out.println("Result: " + result);
-
+        System.out.println(result);
     }
 
     public static double evaluatePostfix(String expr) {
@@ -48,12 +51,9 @@ public class Main {
             } else {
 
                 stack.push(Double.parseDouble(token));
-
             }
-
         }
 
         return stack.pop();
-
     }
 }
