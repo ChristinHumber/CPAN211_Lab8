@@ -1,0 +1,90 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+public class PostfixEvaluator {
+
+    public static int evaluate(String expression) {
+        Deque<Integer> stack = new ArrayDeque<>();
+
+        String[] tokens = expression.trim().split("\\s+");
+
+        for (String token : tokens) {
+            if (isNumber(token)) {
+                stack.push(Integer.parseInt(token));
+            } else if (isOperator(token)) {
+                if (stack.size() < 2) {
+                    throw new IllegalArgumentException(
+                        "Invalid expression: not enough operands for " + token
+                    );
+                }
+
+                int rightOperand = stack.pop();
+                int leftOperand = stack.pop();
+
+                int result;
+
+                switch (token) {
+                    case "+":
+                        result = leftOperand + rightOperand;
+                        break;
+                    case "-":
+                        result = leftOperand - rightOperand;
+                        break;
+                    case "*":
+                        result = leftOperand * rightOperand;
+                        break;
+                    case "/":
+                        if (rightOperand == 0) {
+                            throw new ArithmeticException("Cannot divide by zero");
+                        }
+                        result = leftOperand / rightOperand;
+                        break;
+                    default:
+                        throw new IllegalArgumentException("Unknown operator: " + token);
+                }
+
+                stack.push(result);
+            } else {
+                throw new IllegalArgumentException("Invalid token: " + token);
+            }
+        }
+
+        if (stack.size() != 1) {
+            throw new IllegalArgumentException("Invalid postfix expression");
+        }
+
+        return stack.pop();
+    }
+
+    private static boolean isNumber(String token) {
+        try {
+            Integer.parseInt(token);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    private static boolean isOperator(String token) {
+        return token.equals("+")
+            || token.equals("-")
+            || token.equals("*")
+            || token.equals("/");
+    }
+
+    public static void main(String[] args) {
+        if (args.length != 1) {
+            System.out.println(
+                "Usage: java PostfixEvaluator \"operand operand operator\""
+            );
+            return;
+        }
+
+        try {
+            int result = evaluate(args[0]);
+            System.out.println("Result: " + result);
+        } catch (IllegalArgumentException | ArithmeticException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
+    }
+}
